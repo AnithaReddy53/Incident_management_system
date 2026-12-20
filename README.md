@@ -76,3 +76,18 @@ Set `MONGODB_URI` in your existing `backend/.env` and configure `JWT_SECRET` to 
 | PATCH | `/api/users/:id/active` | Admin | Enable or disable a non-admin account |
 
 Incident statuses move through `Open → Assigned → In Progress → Resolved → Closed`. Users can view their own incidents; IT employees can view their assigned incidents; admins can view all incidents. Only admins can close a resolved incident.
+
+## Production deployment
+
+The frontend reads the API base from `VITE_API_URL`; `frontend/.env.production` points it at the Render API under `/api`. This file is intentionally ignored by Git because it is a local environment file. Set the same `VITE_API_URL` in the build environment if building in CI.
+
+Build and deploy Firebase Hosting from the project root:
+
+```powershell
+npm --prefix frontend run build
+firebase deploy --only hosting --project incident-management-syst-56fe4
+```
+
+The root `firebase.json` serves `frontend/dist`, Vite’s build output, and rewrites app routes to `index.html`. The source `frontend/public` directory is not the Vite build output.
+
+Configure Render with root directory `backend`, build command `npm install`, and start command `npm start`. Set `MONGODB_URI`, `JWT_SECRET` (at least 32 characters), and `CLIENT_URL` (the Firebase origin) in Render’s environment. Render supplies `PORT`; the server retains port 5000 as its local fallback. Do not copy secrets into frontend environment variables or commit `.env` files.

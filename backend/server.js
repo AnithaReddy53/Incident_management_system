@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectDatabase } from './config/db.js';
+import { createCorsOriginOption } from './config/cors.js';
 import authRoutes from './routes/auth.js';
 import incidentRoutes from './routes/incidents.js';
 import userRoutes from './routes/users.js';
@@ -25,7 +26,7 @@ if (process.env.JWT_SECRET.length < 32) {
 const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({ origin: createCorsOriginOption(process.env.CLIENT_URL) }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }));
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));

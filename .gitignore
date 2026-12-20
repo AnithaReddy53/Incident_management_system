@@ -1,6 +1,7 @@
 node_modules/
 frontend/dist/
 backend/.env
+frontend/.env.production
 .env
 *.log
 .DS_Store
